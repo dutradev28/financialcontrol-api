@@ -1,0 +1,93 @@
+### Financial Control API - Requisições de Exemplo
+### Use esta arquivo com REST Client (VS Code) ou similar
+
+@baseUrl = https://localhost:5001
+@contentType = application/json
+
+### 1. Health Check (se implementado)
+GET {{baseUrl}}/health
+
+### 2. Registrar novo usuário
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "João Silva",
+  "email": "joao@email.com",
+  "password": "senha123"
+}
+
+### 3. Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "joao@email.com",
+  "password": "senha123"
+}
+
+### 4. Salvar token da resposta do login
+@authToken = {{login.response.body.token}}
+@userId = {{login.response.body.userId}}
+
+### 5. Buscar usuário por ID (requer autenticação)
+GET {{baseUrl}}/api/users/{{userId}}
+Authorization: Bearer {{authToken}}
+
+### 6. Registrar outro usuário
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "Maria Santos",
+  "email": "maria@email.com",
+  "password": "senha456"
+}
+
+### 7. Login com credenciais inválidas (deve retornar 401)
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "joao@email.com",
+  "password": "senhaerrada"
+}
+
+### 8. Tentar acessar endpoint protegido sem token (deve retornar 401)
+GET {{baseUrl}}/api/users/{{userId}}
+
+### 9. Registrar com email inválido (deve retornar erro de validação)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "Pedro",
+  "email": "email-invalido",
+  "password": "senha123"
+}
+
+### 10. Registrar com senha curta (deve retornar erro)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "Ana Costa",
+  "email": "ana@email.com",
+  "password": "123"
+}
+
+### 11. Registrar com email duplicado (deve retornar erro)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "João Duplicado",
+  "email": "joao@email.com",
+  "password": "senha789"
+}
+
+### 12. Buscar usuário inexistente (deve retornar 404)
+GET {{baseUrl}}/api/users/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{authToken}}
